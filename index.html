@@ -696,7 +696,7 @@
 
                 // Sesuaikan label & ikon upload bukti untuk Uang Masuk
                 proofLabel.textContent = "Bukti Transfer (Opsional)";
-                proofUploadIcon.className = "w-4 h-4 text-emerald-600";
+                proofUploadIcon.setAttribute('class', 'w-4 h-4 text-emerald-600');
                 if (!currentProofDataUrl) {
                     document.getElementById('proofFileName').textContent = 'Pilih gambar bukti transfer...';
                 }
@@ -727,7 +727,7 @@
 
                 // Sesuaikan label & ikon upload bukti untuk Uang Keluar
                 proofLabel.textContent = "Bukti Pembayaran / Struk (Opsional)";
-                proofUploadIcon.className = "w-4 h-4 text-rose-600";
+                proofUploadIcon.setAttribute('class', 'w-4 h-4 text-rose-600');
                 if (!currentProofDataUrl) {
                     document.getElementById('proofFileName').textContent = 'Pilih foto struk / bukti bayar...';
                 }
