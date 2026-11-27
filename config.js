@@ -8,7 +8,7 @@
 // yang hanya ada di dalam skrip Apps Script Anda.
 // ============================================================
 
-export const API_URL = "https://script.google.com/macros/s/AKfycbxySQaie9dHdZNnSoqhD_yAATgKl5ccd_mXGTiSDWIe9-6hA-wOnGufeShXSKfDVP7E/exec";
+export const API_URL = "(https://script.google.com/macros/s/AKfycbxySQaie9dHdZNnSoqhD_yAATgKl5ccd_mXGTiSDWIe9-6hA-wOnGufeShXSKfDVP7E/exec)";
 
 // Seberapa sering aplikasi menyegarkan data dari Google Sheets (milidetik)
 export const POLL_INTERVAL_MS = 15000;
