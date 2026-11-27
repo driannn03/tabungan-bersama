@@ -7,7 +7,7 @@
  */
 
 // ====== UBAH INI ======
-const PIN = '1234';   // PIN yang diminta aplikasi. Ganti dengan PIN rahasia grup Anda.
+const PIN = '435890';   // PIN yang diminta aplikasi. Ganti dengan PIN rahasia grup Anda.
 // ======================
 
 const SHEET_TX = 'Transaksi';
@@ -66,6 +66,45 @@ function doPost(e) {
 
 function out_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Ubah nilai tanggal dari Google Sheets menjadi YYYY-MM-DD.
+ * Google Sheets dapat mengembalikan objek Date atau teks tanggal,
+ * sedangkan aplikasi frontend mengharapkan string YYYY-MM-DD.
+ */
+function fmtDate_(value) {
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    return Utilities.formatDate(
+      value,
+      SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(),
+      'yyyy-MM-dd'
+    );
+  }
+
+  if (value === null || value === undefined || value === '') return '';
+
+  // Pertahankan tanggal ISO yang sudah sesuai.
+  var text = String(value).trim();
+  var iso = text.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (iso) return iso[1];
+
+  // Tangani tanggal berbentuk teks dd/MM/yyyy.
+  var dmy = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  if (dmy) {
+    return dmy[3] + '-' + ('0' + dmy[2]).slice(-2) + '-' + ('0' + dmy[1]).slice(-2);
+  }
+
+  var parsed = new Date(value);
+  if (!isNaN(parsed.getTime())) {
+    return Utilities.formatDate(
+      parsed,
+      SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(),
+      'yyyy-MM-dd'
+    );
+  }
+
+  throw new Error('Tanggal transaksi tidak dapat dibaca: ' + text);
 }
 
 // ---------- Akses sheet ----------
