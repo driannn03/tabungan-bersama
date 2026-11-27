@@ -514,9 +514,10 @@
                 updateSyncBadge(true, "Tersambung ke Sheets");
                 if (snapshot !== lastSnapshot) {
                     lastSnapshot = snapshot;
-                    appState.groupName = data.settings.groupName || "Tabungan Pelani & Andrian";
-                    appState.targetAmount = typeof data.settings.targetAmount === 'number' ? data.settings.targetAmount : 5000000;
-                    appState.transactions = data.transactions;
+                    const settings = data.settings || {};
+                    appState.groupName = settings.groupName || "Tabungan Pelani & Andrian";
+                    appState.targetAmount = typeof settings.targetAmount === 'number' ? settings.targetAmount : 5000000;
+                    appState.transactions = Array.isArray(data.transactions) ? data.transactions : [];
                     updateAllUI();
                 }
             } catch (error) {
@@ -566,8 +567,11 @@
         }
 
         function formatDateIndo(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return String(dateStr);
             const options = { day: 'numeric', month: 'short', year: 'numeric' };
-            return new Date(dateStr).toLocaleDateString('id-ID', options);
+            return d.toLocaleDateString('id-ID', options);
         }
 
         function showToast(message, isError = false) {
@@ -855,11 +859,12 @@
             let countOut = 0;
 
             appState.transactions.forEach(tx => {
+                const amt = Number(tx.amount) || 0;
                 if (tx.type === 'in') {
-                    totalIn += tx.amount;
+                    totalIn += amt;
                     countIn++;
                 } else {
-                    totalOut += tx.amount;
+                    totalOut += amt;
                     countOut++;
                 }
             });
@@ -899,9 +904,9 @@
 
             const filtered = sorted.filter(tx => {
                 const matchType = filterType === 'all' || tx.type === filterType;
-                const matchSearch = tx.person.toLowerCase().includes(searchQuery) || 
-                                    tx.desc.toLowerCase().includes(searchQuery) || 
-                                    tx.category.toLowerCase().includes(searchQuery);
+                const matchSearch = String(tx.person || '').toLowerCase().includes(searchQuery) || 
+                                    String(tx.desc || '').toLowerCase().includes(searchQuery) || 
+                                    String(tx.category || '').toLowerCase().includes(searchQuery);
                 return matchType && matchSearch;
             });
 
@@ -984,8 +989,8 @@
                 'Andrian': 0
             };
             appState.transactions.filter(t => t.type === 'in').forEach(tx => {
-                if (memberMap.hasOwnProperty(tx.person)) {
-                    memberMap[tx.person] += tx.amount;
+                if (Object.prototype.hasOwnProperty.call(memberMap, tx.person)) {
+                    memberMap[tx.person] += (Number(tx.amount) || 0);
                 }
             });
 
@@ -1013,7 +1018,7 @@
             // 2. Rincian Pengeluaran per Kategori (Dipakai untuk apa saja)
             const catMap = {};
             appState.transactions.filter(t => t.type === 'out').forEach(tx => {
-                catMap[tx.category] = (catMap[tx.category] || 0) + tx.amount;
+                catMap[tx.category] = (catMap[tx.category] || 0) + (Number(tx.amount) || 0);
             });
 
             const catContainer = document.getElementById('expenseCategoryList');
@@ -1106,8 +1111,9 @@
             let totalIn = 0;
             let totalOut = 0;
             appState.transactions.forEach(t => {
-                if (t.type === 'in') totalIn += t.amount;
-                else totalOut += t.amount;
+                const amt = Number(t.amount) || 0;
+                if (t.type === 'in') totalIn += amt;
+                else totalOut += amt;
             });
             const balance = totalIn - totalOut;
 
@@ -1125,7 +1131,6 @@
                 reportText += `${icon} [${formatDateIndo(tx.date)}] ${tx.desc} (${tx.person}): ${formatRupiah(tx.amount)}\n`;
             });
 
-            // Menggunakan execCommand('copy') sesuai aturan kompatibilitas iframe
             const textArea = document.createElement("textarea");
             textArea.value = reportText;
             document.body.appendChild(textArea);
@@ -1140,7 +1145,7 @@
         }
 
         function escapeHtml(unsafe) {
-            return unsafe
+            return String(unsafe ?? '')
                  .replace(/&/g, "&amp;")
                  .replace(/</g, "&lt;")
                  .replace(/>/g, "&gt;")
@@ -1149,6 +1154,7 @@
         }
 
         // Ekspos fungsi ke window agar event handler inline HTML tetap berjalan di script type="module"
+        window.fetchData = fetchData;
         window.setTransactionType = setTransactionType;
         window.handleProofPreview = handleProofPreview;
         window.clearProofUpload = clearProofUpload;
