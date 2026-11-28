@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tabungan Bersama - Pencatat Keuangan Grup</title>
+    <title>Tabungan Kita</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Inter -->
@@ -511,7 +511,7 @@
                 const data = await api('list');
                 const snapshot = JSON.stringify(data);
                 isReady = true;
-                updateSyncBadge(true, "Tersambung ke Sheets");
+                updateSyncBadge(true, "Connected");
                 if (snapshot !== lastSnapshot) {
                     lastSnapshot = snapshot;
                     const settings = data.settings || {};
